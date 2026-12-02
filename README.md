@@ -9,6 +9,10 @@ out-of-range temperature.
 
 The project is designed for PlatformIO and Wokwi.
 
+## Published Project
+
+The project is published on [Hackster.io](https://www.hackster.io/alitabraniismael/real-time-multisensor-room-monitoring-system-using-stm32-7773ab).
+
 ## Project Overview
 
 The system is organized as six FreeRTOS tasks. Sensor acquisition, display,
