@@ -75,7 +75,15 @@ footer { color: var(--muted); font: 8pt Arial, sans-serif; text-align: center; }
 <table><tr><th>Area</th><th>Coverage</th><th>Result</th></tr><tr><td>Alarm logic</td><td>Below, at, normal, at upper, and above upper limit</td><td>PASS</td></tr><tr><td>Display navigation</td><td>Forward, reverse, and wraparound</td><td>PASS</td></tr><tr><td>System state</td><td>Timeout, inactive persistence, and motion reactivation</td><td>PASS</td></tr></table>
 <p><strong>Recorded result on 2026-10-05:</strong> 13 of 13 native tests passed. The STM32 firmware build also succeeded.</p>
 <h3>Wokwi evidence</h3>
-<p>Record actual observations for FT-01 through FT-10 in <code>docs/test-plan.md</code>. Include screenshots of the circuit, normal display, alarm display, and ACTIVE/INACTIVE transitions before final submission.</p>
+<p>All ten functional tests were observed and recorded as PASS in Wokwi. Sensor inputs updated their displayed values, encoder navigation changed modes, the temperature alarm activated and cleared at the tested limits, and PIR motion controlled the ACTIVE/INACTIVE state.</p>
+<table><tr><th>Tests</th><th>Observed result</th><th>Status</th></tr>
+<tr><td>FT-01 / FT-02</td><td>DHT22 changes produced temperature 11.80 C and humidity 21.00 % in serial output.</td><td>PASS</td></tr>
+<tr><td>FT-03</td><td>Photoresistor adjustment produced a relative light reading of 1 %.</td><td>PASS</td></tr>
+<tr><td>FT-04 / FT-05</td><td>Clockwise and counterclockwise turns selected MOTION and TEMPERATURE.</td><td>PASS</td></tr>
+<tr><td>FT-06 / FT-07</td><td>At 49.40 C the alarm was active; returning to 18.00 C cleared it to ALARM: NORMAL.</td><td>PASS</td></tr>
+<tr><td>FT-08 / FT-09 / FT-10</td><td>PIR motion activated the system, inactivity changed it to INACTIVE, and motion reactivated it.</td><td>PASS</td></tr></table>
+<h3>Fault experiments</h3>
+<p>Three temporary FreeRTOS fault experiments were completed on 2026-10-05, then reverted and rebuilt. Removing InputTask blocking starved lower-priority work; setting its priority beyond the configured range triggered a FreeRTOS assertion; bypassing the serial mutex did not produce visible message corruption in that run. Normal delays, priority, and mutex protection were restored.</p>
 
 <h2>6. Static Code Analysis</h2>
 <p>Command: <code>python -m platformio check</code></p>
@@ -83,10 +91,10 @@ footer { color: var(--muted); font: 8pt Arial, sans-serif; text-align: center; }
 
 <h2>7. Engineering Discussion</h2>
 <p>Latest-value queues are appropriate because consumers need the current sensor and motion state rather than a historical stream. The OLED has a single owning task to avoid competing I2C transactions. The event group provides shared activity, motion, and alarm status signals.</p>
-<p>The LDR value is relative rather than calibrated lux. Wokwi behavior may differ from physical hardware. The remaining verification work is to record the Wokwi functional tests, complete the deliberate FreeRTOS fault experiments, and capture final screenshots.</p>
+<p>The LDR value is relative rather than calibrated lux, and Wokwi behavior may differ from physical hardware. The mutex experiment did not visibly corrupt output in the observed run, so it demonstrates the absence of observed corruption rather than a guaranteed failure.</p>
 
 <h2>8. Conclusion</h2>
-<p>The project demonstrates a modular STM32 FreeRTOS architecture with six cooperating tasks, queues, an event group, a mutex, periodic scheduling, a state machine, hardware PWM, and host-based decision-logic tests. The design separates hardware access from deterministic logic and provides a foundation for further physical-hardware testing.</p>
+<p>The project demonstrates a modular STM32 FreeRTOS architecture with six cooperating tasks, queues, an event group, a mutex, periodic scheduling, a state machine, hardware PWM, and host-based decision-logic tests. The design separates hardware access from deterministic logic and provides a foundation for further physical-hardware testing. Wokwi functional verification and the temporary fault experiments are documented alongside the automated test results.</p>
 
 <h2>Requirements Traceability</h2>
 <table><tr><th>Requirement</th><th>Implementation</th><th>Verification</th></tr><tr><td>FR-01 / FR-02</td><td>SensorTask and DHT22 driver</td><td>FT-01 / FT-02</td></tr><tr><td>FR-03</td><td>SensorTask ADC scaling</td><td>FT-03</td></tr><tr><td>FR-04</td><td>MotionTask and PIR</td><td>FT-08 / FT-10</td></tr><tr><td>FR-05</td><td>DisplayTask and OLED driver</td><td>FT-01 through FT-03</td></tr><tr><td>FR-06</td><td>InputTask and navigation logic</td><td>Unit tests / FT-04 / FT-05</td></tr><tr><td>FR-07</td><td>AlarmTask and EVENT_ALARM_BIT2</td><td>Unit tests / FT-06 / FT-07</td></tr><tr><td>FR-08 / FR-09 / FR-10</td><td>StateTask and event group</td><td>Unit tests / FT-08 through FT-10</td></tr></table>

@@ -300,10 +300,12 @@ source.
 The complete documentation set is in [`docs/README.md`](docs/README.md),
 including the architecture diagrams, [test plan](docs/test-plan.md),
 [static-analysis record](docs/static-analysis.md), and
-[laboratory-report draft](docs/laboratory-report.md).
+[laboratory report](docs/laboratory-report.md),
+[print-ready HTML](docs/laboratory-report.html), and
+[PDF report](docs/laboratory-report.pdf).
 
-The following tests should be recorded with both the observed behavior and a
-PASS/FAIL result:
+The Wokwi functional tests were recorded with their observed behavior and
+PASS/FAIL results:
 
 | Test | Stimulus | Expected result |
 |---|---|---|
@@ -318,7 +320,7 @@ PASS/FAIL result:
 | FT-09 | Wait 15 seconds without motion | System becomes `INACTIVE` |
 | FT-10 | Trigger PIR while inactive | System returns to `ACTIVE` |
 
-### What is still missing
+### Recorded Results
 
 The Wokwi screenshots above document a real run and show motion detection,
 `STATE: ACTIVE`, and `STATE: INACTIVE`. All ten Wokwi functional tests have
@@ -368,8 +370,6 @@ submission.
 
 ## Future Improvements
 
-- Export the laboratory-report draft to `docs/laboratory-report.pdf` after the
-	report is finalized.
 - Add encoder switch handling if the hardware configuration includes the KY-040
 	push button.
 

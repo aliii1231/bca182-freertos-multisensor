@@ -30,7 +30,7 @@ returns to ACTIVE when motion is detected.
 | DisplayTask | OLED ownership and rendering | 500 ms | 1 | Sensor/nav queues, event group | Periodic delay |
 | InputTask | Rotary encoder navigation | 5 ms | 3 | Navigation queue | Periodic delay |
 | MotionTask | PIR monitoring | 100 ms | 3 | Motion queue, event group | Periodic delay |
-| AlarmTask | Temperature alarm and buzzer | 2500 ms | 2 | Sensor queue, event group | Queue wait/delay |
+| AlarmTask | Temperature alarm and buzzer | 100 ms | 2 | Sensor queue, event group | Periodic delay |
 | StateTask | ACTIVE/INACTIVE state management | 100 ms | 2 | Motion queue, event group | Periodic delay |
 
 `vTaskDelayUntil()` is used for periodic sensor and display execution. Queues
@@ -41,7 +41,6 @@ outside the normal range and cleared when the temperature is normal.
 
 ## 4. Implementation
 
-the OLED. It displays the selected measurement together with `STATE: ACTIVE` or
 `SensorTask` reads and validates the DHT22 result, copies the latest PIR state
 from `xMotionQueue`, and scales the ADC reading to a relative 0-100% light
 value. `DisplayTask` is the only task that writes to the OLED. It displays the
@@ -52,8 +51,8 @@ The alarm decision is separated into `evaluateTemperature()`. `AlarmTask`
 evaluates the latest sample every 100 ms, publishes `EVENT_ALARM_BIT2`, and
 controls a 1 kHz TIM1 PWM signal on PA8 while active to generate an audible
 tone. The native test build exercises the corresponding hardware-independent
-logic.
-Navigation and state transitions are also represented by pure logic functions.
+logic. Navigation and state transitions are also represented by pure logic
+functions.
 
 ## 5. Verification and Testing
 
@@ -102,8 +101,8 @@ centralized alarm level.
 
 The project demonstrates a modular STM32 FreeRTOS architecture with six
 cooperating tasks, queues, an event group, a mutex, periodic scheduling, a
-state machine, and host-based decision-logic tests. The next verification step
-is to export this report to `docs/laboratory-report.pdf` for final submission.
+state machine, and host-based decision-logic tests. The print-ready report is
+available as [laboratory-report.pdf](laboratory-report.pdf).
 
 ## Requirements Traceability
 
